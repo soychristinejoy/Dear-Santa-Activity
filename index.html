@@ -1,0 +1,1236 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dear Santa Picture Pop 圖片跳跳樂 | 親愛的聖誕老人</title>
+  <!-- Load Tailwind CSS for responsive layout and spacing -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap');
+
+    :root {
+      --bg-snow: #F7F4EC;
+      --card-cream: #FFFDF8;
+      --santa-red: #C82829;
+      --santa-red-dark: #9E1B1C;
+      --pine-green: #1E6B47;
+      --pine-green-dark: #144D32;
+      --gold-warm: #E8A825;
+      --ink-deep: #18222F;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100vw;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: var(--bg-snow);
+      color: var(--ink-deep);
+      font-family: 'Fredoka', 'Noto Sans TC', sans-serif;
+      user-select: none;
+    }
+
+    /* Warm, high-contrast classroom background using pure CSS radial gradients */
+    .classroom-bg {
+      background-color: var(--bg-snow);
+      background-image:
+        radial-gradient(circle at 12% 14%, rgba(200, 40, 41, 0.06) 0, rgba(200, 40, 41, 0.06) 14px, transparent 15px),
+        radial-gradient(circle at 88% 18%, rgba(30, 107, 71, 0.07) 0, rgba(30, 107, 71, 0.07) 18px, transparent 19px),
+        radial-gradient(circle at 82% 85%, rgba(232, 168, 37, 0.09) 0, rgba(232, 168, 37, 0.09) 20px, transparent 21px);
+    }
+
+    .bilingual-zh {
+      font-family: 'Noto Sans TC', sans-serif;
+      font-weight: 700;
+    }
+
+    .btn-tactile {
+      transition: transform 0.14s ease, box-shadow 0.14s ease, background-color 0.18s ease;
+      cursor: pointer;
+    }
+
+    .btn-tactile:hover:not(:disabled) {
+      transform: translateY(-2px);
+    }
+
+    .btn-tactile:active:not(:disabled) {
+      transform: translateY(2px);
+    }
+
+    @keyframes gentlePop {
+      0% { transform: scale(0.92); opacity: 0.3; }
+      70% { transform: scale(1.03); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+
+    @keyframes gentleBoop {
+      0%, 100% { transform: translateY(0) scale(1); }
+      45% { transform: translateY(-8px) scale(1.05); }
+    }
+
+    @keyframes giftCardPop {
+      0% { transform: translateY(18px) scale(0.86); opacity: 0.2; }
+      72% { transform: translateY(-3px) scale(1.03); opacity: 1; }
+      100% { transform: translateY(0) scale(1); opacity: 1; }
+    }
+
+    @keyframes countdownPulse {
+      0% { transform: scale(0.72); opacity: 0.25; }
+      65% { transform: scale(1.08); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    @keyframes numberFlash {
+      0% { transform: scale(0.78) rotate(-3deg); opacity: 0.45; }
+      60% { transform: scale(1.08) rotate(2deg); opacity: 1; }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+
+    @keyframes spotlightSweep {
+      0%, 100% { transform: scale(1); filter: brightness(1); }
+      50% { transform: scale(1.05); filter: brightness(1.12); }
+    }
+
+    .animate-pop {
+      animation: gentlePop 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .animate-float {
+      animation: floatSlow 3s ease-in-out infinite;
+    }
+
+    .gift-card-pop {
+      animation: giftCardPop 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .celebrate-bounce {
+      animation: gentleBoop 0.45s ease-in-out 2;
+    }
+
+    .countdown-step-pop {
+      animation: countdownPulse 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .number-flash {
+      animation: numberFlash 0.14s ease-out forwards;
+    }
+
+    .spotlight-pulse {
+      animation: spotlightSweep 1.2s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="classroom-bg">
+  <!-- Locked non-scrolling 100dvh classroom container (no bottom footer bar or extra slot control bars) -->
+  <div id="app" class="w-screen h-[100dvh] flex flex-col justify-between p-2.5 sm:p-4 lg:p-5 max-w-[1680px] mx-auto overflow-hidden relative">
+
+    <!-- Top Header: 1 Player (單人模式) / 2 Players (雙人對戰) + 1–25 Number (抽號碼 1–25) + Play (開始) -->
+    <header class="flex flex-wrap items-center justify-between gap-2 sm:gap-3 bg-white/95 border-2 border-slate-900/15 rounded-3xl px-3.5 py-2 sm:px-5 sm:py-2.5 shadow-sm shrink-0">
+      <!-- Title & Bilingual Subtitle -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span class="text-3xl sm:text-4xl leading-none animate-float" aria-hidden="true">🎁</span>
+        <div class="leading-tight truncate">
+          <div class="text-lg sm:text-2xl lg:text-[26px] font-bold tracking-tight text-[#C82829] flex items-center gap-2">
+            <span>Picture Pop</span>
+            <span class="bilingual-zh text-base sm:text-xl text-[#1E6B47]">圖片跳跳樂</span>
+          </div>
+          <p class="bilingual-zh text-xs sm:text-sm text-slate-600 hidden md:block">
+            Dear Santa 親愛的聖誕老人 · 單人模式與雙人對戰互動遊戲
+          </p>
+        </div>
+      </div>
+
+      <!-- Mode Switcher, Dramatic 1–25 Number Trigger & Play Button -->
+      <div class="flex items-center gap-2 sm:gap-2.5 flex-wrap">
+        <div role="tablist" aria-label="Player Mode" class="flex items-center bg-slate-100 p-1 rounded-2xl border border-slate-300/80">
+          <button
+            id="mode-1p-btn"
+            role="tab"
+            aria-selected="true"
+            onclick="selectPlayerMode('1p')"
+            class="btn-tactile px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-xl text-sm sm:text-lg font-bold flex items-center gap-1.5 bg-[#C82829] text-white shadow"
+          >
+            <span>👤</span>
+            <span>1 Player</span>
+            <span class="bilingual-zh text-xs sm:text-base">單人模式</span>
+          </button>
+
+          <button
+            id="mode-2p-btn"
+            role="tab"
+            aria-selected="false"
+            onclick="selectPlayerMode('2p')"
+            class="btn-tactile px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-xl text-sm sm:text-lg font-bold flex items-center gap-1.5 text-slate-800 hover:bg-white/70"
+          >
+            <span>👥</span>
+            <span>2 Players</span>
+            <span class="bilingual-zh text-xs sm:text-base">雙人模式</span>
+          </button>
+        </div>
+
+        <button
+          id="number-gen-btn"
+          onclick="openNumberGeneratorModal()"
+          class="btn-tactile px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-2xl border-2 border-amber-500 bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-400 text-slate-950 text-sm sm:text-lg font-bold flex items-center gap-1.5 shadow spotlight-pulse"
+        >
+          <span>🎲</span>
+          <span>1–25 Number</span>
+          <span class="bilingual-zh text-xs sm:text-base">抽號碼</span>
+        </button>
+
+        <button
+          id="header-play-btn"
+          onclick="triggerPlayOrPlayAgain()"
+          class="btn-tactile px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-2xl bg-[#1E6B47] hover:bg-[#144D32] text-white text-sm sm:text-lg font-bold flex items-center gap-1.5 shadow"
+        >
+          <span>▶️</span>
+          <span>Play</span>
+          <span class="bilingual-zh text-xs sm:text-base">開始</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Interactive Stage (Fills remaining 100dvh height cleanly) -->
+    <main id="stage" class="flex-1 min-h-0 mt-2.5 sm:mt-3.5 flex flex-col justify-between">
+      <!-- Rendered dynamically by JavaScript -->
+    </main>
+
+    <!-- Dramatic 1–25 Number Generator Modal Overlay (Can open/roll anytime without affecting round or timers) -->
+    <div
+      id="number-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="number-modal-title"
+      class="hidden fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6"
+    >
+      <div
+        id="number-modal-card"
+        class="w-full max-w-xl bg-gradient-to-br from-slate-900 via-[#1E293B] to-slate-900 text-white border-4 border-amber-400 rounded-3xl p-5 sm:p-7 shadow-2xl flex flex-col items-center text-center gap-4 sm:gap-5 animate-pop"
+      >
+        <div class="w-full flex items-center justify-between gap-2">
+          <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-amber-400 text-slate-950 text-xs sm:text-base font-bold">
+            <span>✨</span>
+            <span id="number-modal-title">Lucky Number Spotlight · 幸運號碼大抽籤 (1–25)</span>
+          </span>
+          <span id="number-status-pill" class="px-3 py-1 rounded-full bg-white/15 text-amber-200 text-xs sm:text-sm font-bold">
+            Rolling... 抽籤中...
+          </span>
+        </div>
+
+        <div
+          id="number-display-box"
+          class="w-full py-5 sm:py-7 px-4 rounded-3xl bg-gradient-to-b from-white/15 to-white/5 border-2 border-amber-300/70 flex flex-col items-center justify-center relative overflow-hidden"
+        >
+          <div class="text-xs sm:text-sm uppercase tracking-widest text-amber-300 font-bold mb-1">
+            ★ Number 1 – 25 · 號碼 1 至 25 ★
+          </div>
+          <div
+            id="number-display-value"
+            class="text-7xl sm:text-9xl font-bold text-amber-300 leading-none tabular-nums drop-shadow-[0_6px_18px_rgba(251,191,36,0.45)] number-flash"
+          >
+            1
+          </div>
+          <div id="number-reveal-banner" class="mt-3 min-h-[34px] flex items-center justify-center">
+            <span class="text-sm sm:text-lg text-slate-200 bilingual-zh">
+              正在加速洗牌抽號中...
+            </span>
+          </div>
+        </div>
+
+        <div class="w-full flex items-center justify-center gap-3 sm:gap-4 flex-wrap">
+          <button
+            id="draw-again-btn"
+            onclick="startDramaticNumberRoll()"
+            class="btn-tactile px-6 py-3 sm:px-7 sm:py-3.5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-lg sm:text-xl font-bold shadow-md flex items-center gap-2"
+          >
+            <span>🎲</span>
+            <span>Draw Again</span>
+            <span class="bilingual-zh">再抽一次</span>
+          </button>
+
+          <button
+            id="close-number-modal-btn"
+            onclick="closeNumberGeneratorModal()"
+            class="btn-tactile px-6 py-3 sm:px-7 sm:py-3.5 rounded-2xl bg-[#1E6B47] hover:bg-[#144D32] text-white text-lg sm:text-xl font-bold shadow-md flex items-center gap-2"
+          >
+            <span>✖</span>
+            <span>Close</span>
+            <span class="bilingual-zh">關閉</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. INLINE SVG ARTWORK & DEAR SANTA STORY GIFTS (ROD CAMPBELL)
+       ========================================================================= */
+
+    const GIFT_SVGS = {
+      toy_car: `
+        <svg viewBox="0 0 220 140" class="w-full h-full max-h-[64px] sm:max-h-[84px]" role="img" aria-label="Toy Car 玩具車">
+          <ellipse cx="110" cy="122" rx="74" ry="8" fill="#CBD5E1"/>
+          <path d="M62 70 L78 39 C82 32 89 29 97 29 L132 29 C140 29 147 33 151 40 L165 70 Z" fill="#EF4444" stroke="#7F1D1D" stroke-width="4" stroke-linejoin="round"/>
+          <path d="M72 66 L83 42 C85 38 89 36 94 36 L107 36 L107 66 Z" fill="#BAE6FD" stroke="#0369A1" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M115 36 L131 36 C136 36 140 38 142 42 L153 66 L115 66 Z" fill="#BAE6FD" stroke="#0369A1" stroke-width="3" stroke-linejoin="round"/>
+          <rect x="34" y="66" width="152" height="38" rx="17" fill="#DC2626" stroke="#7F1D1D" stroke-width="4"/>
+          <rect x="44" y="81" width="132" height="8" rx="4" fill="#FACC15"/>
+          <circle cx="70" cy="105" r="19" fill="#1E293B" stroke="#0F172A" stroke-width="4"/>
+          <circle cx="70" cy="105" r="8.5" fill="#E2E8F0" stroke="#64748B" stroke-width="2.5"/>
+          <circle cx="152" cy="105" r="19" fill="#1E293B" stroke="#0F172A" stroke-width="4"/>
+          <circle cx="152" cy="105" r="8.5" fill="#E2E8F0" stroke="#64748B" stroke-width="2.5"/>
+        </svg>
+      `,
+
+      kite: `
+        <svg viewBox="0 0 220 140" class="w-full h-full max-h-[64px] sm:max-h-[84px]" role="img" aria-label="Kite 風箏">
+          <path d="M104 108 C94 124 132 122 148 130 C164 136 184 126 196 114" fill="none" stroke="#475569" stroke-width="3.5" stroke-linecap="round"/>
+          <polygon points="122,118 114,112 114,124" fill="#EC4899" stroke="#9D174D" stroke-width="2"/>
+          <polygon points="122,118 130,112 130,124" fill="#EC4899" stroke="#9D174D" stroke-width="2"/>
+          <polygon points="158,130 150,124 150,136" fill="#22C55E" stroke="#15803D" stroke-width="2"/>
+          <polygon points="158,130 166,124 166,136" fill="#22C55E" stroke="#15803D" stroke-width="2"/>
+          <polygon points="104,10 156,54 104,54" fill="#EF4444"/>
+          <polygon points="104,10 52,54 104,54" fill="#FACC15"/>
+          <polygon points="52,54 104,54 104,108" fill="#3B82F6"/>
+          <polygon points="156,54 104,54 104,108" fill="#22C55E"/>
+          <polygon points="104,10 156,54 104,108 52,54" fill="none" stroke="#1E293B" stroke-width="4" stroke-linejoin="round"/>
+          <line x1="104" y1="10" x2="104" y2="108" stroke="#1E293B" stroke-width="3.5"/>
+          <line x1="52" y1="54" x2="156" y2="54" stroke="#1E293B" stroke-width="3.5"/>
+        </svg>
+      `,
+
+      ball: `
+        <svg viewBox="0 0 220 140" class="w-full h-full max-h-[64px] sm:max-h-[84px]" role="img" aria-label="Ball 球">
+          <ellipse cx="110" cy="130" rx="42" ry="7" fill="#CBD5E1"/>
+          <path d="M46 44 C42 25 58 12 78 12" fill="none" stroke="#0284C7" stroke-width="4" stroke-linecap="round" stroke-dasharray="8 6"/>
+          <path d="M174 44 C178 25 162 12 142 12" fill="none" stroke="#0284C7" stroke-width="4" stroke-linecap="round" stroke-dasharray="8 6"/>
+          <defs>
+            <clipPath id="story-ball-clip">
+              <circle cx="110" cy="66" r="44"/>
+            </clipPath>
+          </defs>
+          <circle cx="110" cy="66" r="44" fill="#FACC15"/>
+          <g clip-path="url(#story-ball-clip)">
+            <path d="M88 18 C64 46 64 88 88 114 L52 114 L52 18 Z" fill="#EF4444"/>
+            <path d="M132 18 C156 46 156 88 132 114 L168 114 L168 18 Z" fill="#2563EB"/>
+            <circle cx="110" cy="36" r="10.5" fill="#22C55E" stroke="#1E293B" stroke-width="3"/>
+          </g>
+          <ellipse cx="94" cy="44" rx="9" ry="5.5" transform="rotate(-28 94 44)" fill="#FFFFFF" opacity="0.72"/>
+          <circle cx="110" cy="66" r="44" fill="none" stroke="#1E293B" stroke-width="4.5"/>
+        </svg>
+      `,
+
+      tiger_mask: `
+        <svg viewBox="0 0 220 140" class="w-full h-full max-h-[64px] sm:max-h-[84px]" role="img" aria-label="Tiger Mask 老虎面具">
+          <path d="M30 42 L16 34 M26 66 L10 66 M30 90 L16 98" stroke="#DC2626" stroke-width="4" stroke-linecap="round"/>
+          <path d="M190 42 L204 34 M194 66 L210 66 M190 90 L204 98" stroke="#DC2626" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="58" cy="34" r="20" fill="#F97316" stroke="#1E293B" stroke-width="4"/>
+          <circle cx="58" cy="34" r="10" fill="#FDE047"/>
+          <circle cx="162" cy="34" r="20" fill="#F97316" stroke="#1E293B" stroke-width="4"/>
+          <circle cx="162" cy="34" r="10" fill="#FDE047"/>
+          <ellipse cx="110" cy="76" rx="62" ry="50" fill="#F97316" stroke="#1E293B" stroke-width="4.5"/>
+          <path d="M98 28 L110 43 L122 28 Z" fill="#1E293B"/>
+          <path d="M48 66 L68 72 L48 78 Z" fill="#1E293B"/>
+          <path d="M172 66 L152 72 L172 78 Z" fill="#1E293B"/>
+          <circle cx="84" cy="68" r="11" fill="#FEF08A" stroke="#1E293B" stroke-width="3.5"/>
+          <circle cx="86" cy="68" r="4.5" fill="#1E293B"/>
+          <circle cx="136" cy="68" r="11" fill="#FEF08A" stroke="#1E293B" stroke-width="3.5"/>
+          <circle cx="134" cy="68" r="4.5" fill="#1E293B"/>
+          <ellipse cx="110" cy="96" rx="32" ry="21" fill="#FFFBEB" stroke="#1E293B" stroke-width="3"/>
+          <polygon points="100,84 120,84 110,95" fill="#EC4899" stroke="#1E293B" stroke-width="2.5" stroke-linejoin="round"/>
+          <path d="M93 104 Q110 117 127 104 Z" fill="#991B1B" stroke="#1E293B" stroke-width="2.5"/>
+          <polygon points="97,104 101,111 105,104" fill="#FFFFFF"/>
+          <polygon points="115,104 119,111 123,104" fill="#FFFFFF"/>
+        </svg>
+      `,
+
+      finger_paint: `
+        <svg viewBox="0 0 220 140" class="w-full h-full max-h-[64px] sm:max-h-[84px]" role="img" aria-label="Finger Paint 手指畫顏料">
+          <path d="M36 38 C24 30 32 16 46 22 C54 12 70 20 64 32 C76 38 68 52 54 46 Z" fill="#EF4444"/>
+          <path d="M168 34 C158 24 168 12 180 18 C190 10 204 20 196 32 C206 38 194 52 182 44 Z" fill="#3B82F6"/>
+          <circle cx="112" cy="32" r="10" fill="#FACC15" stroke="#CA8A04" stroke-width="2"/>
+          <rect x="34" y="68" width="42" height="54" rx="9" fill="#EF4444" stroke="#1E293B" stroke-width="3.5"/>
+          <rect x="31" y="59" width="48" height="11" rx="5" fill="#FCA5A5" stroke="#1E293B" stroke-width="3"/>
+          <rect x="89" y="62" width="42" height="60" rx="9" fill="#FACC15" stroke="#1E293B" stroke-width="3.5"/>
+          <rect x="86" y="53" width="48" height="11" rx="5" fill="#FEF08A" stroke="#1E293B" stroke-width="3"/>
+          <rect x="144" y="68" width="42" height="54" rx="9" fill="#3B82F6" stroke="#1E293B" stroke-width="3.5"/>
+          <rect x="141" y="59" width="48" height="11" rx="5" fill="#93C5FD" stroke="#1E293B" stroke-width="3"/>
+        </svg>
+      `,
+
+      trumpet: `
+        <svg viewBox="0 0 220 140" class="w-full h-full max-h-[64px] sm:max-h-[84px]" role="img" aria-label="Trumpet 喇叭">
+          <path d="M182 30 L198 20 M188 52 L206 48 M184 74 L202 82" stroke="#DC2626" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="154" cy="30" r="6.5" fill="#7C3AED"/>
+          <path d="M160 30 L160 10 L174 14 L174 21 L160 17" fill="#7C3AED"/>
+          <circle cx="114" cy="26" r="6" fill="#DC2626"/>
+          <circle cx="132" cy="22" r="6" fill="#DC2626"/>
+          <path d="M120 26 L120 8 L138 5 L138 22" fill="none" stroke="#DC2626" stroke-width="3.5"/>
+          <polygon points="18,70 30,64 30,84 18,78" fill="#FDE047" stroke="#78350F" stroke-width="3" stroke-linejoin="round"/>
+          <rect x="30" y="69" width="102" height="10" rx="5" fill="#FACC15" stroke="#78350F" stroke-width="3.5"/>
+          <rect x="52" y="85" width="76" height="20" rx="10" fill="none" stroke="#78350F" stroke-width="3.5"/>
+          <rect x="74" y="52" width="8" height="35" rx="3" fill="#FEF08A" stroke="#78350F" stroke-width="3"/>
+          <rect x="88" y="52" width="8" height="35" rx="3" fill="#FEF08A" stroke="#78350F" stroke-width="3"/>
+          <rect x="102" y="52" width="8" height="35" rx="3" fill="#FEF08A" stroke="#78350F" stroke-width="3"/>
+          <path d="M126 68 C146 68 162 48 174 34 L174 114 C162 100 146 80 126 80 Z" fill="#FACC15" stroke="#78350F" stroke-width="4" stroke-linejoin="round"/>
+          <ellipse cx="174" cy="74" rx="8" ry="40" fill="#CA8A04" stroke="#78350F" stroke-width="3.5"/>
+        </svg>
+      `
+    };
+
+    const STORY_GIFTS = [
+      {
+        id: 'toy_car',
+        nameEn: 'Toy Car',
+        nameZh: '玩具車',
+        adjEn: 'Too small!',
+        adjZh: '太小了！',
+        svg: GIFT_SVGS.toy_car
+      },
+      {
+        id: 'kite',
+        nameEn: 'Kite',
+        nameZh: '風箏',
+        adjEn: 'Too big!',
+        adjZh: '太大了！',
+        svg: GIFT_SVGS.kite
+      },
+      {
+        id: 'ball',
+        nameEn: 'Ball',
+        nameZh: '球',
+        adjEn: 'Too bouncy!',
+        adjZh: '太會彈跳了！',
+        svg: GIFT_SVGS.ball
+      },
+      {
+        id: 'tiger_mask',
+        nameEn: 'Tiger Mask',
+        nameZh: '老虎面具',
+        adjEn: 'Too scary!',
+        adjZh: '太可怕了！',
+        svg: GIFT_SVGS.tiger_mask
+      },
+      {
+        id: 'finger_paint',
+        nameEn: 'Finger Paint',
+        nameZh: '手指畫顏料',
+        adjEn: 'Too messy!',
+        adjZh: '太亂了！',
+        svg: GIFT_SVGS.finger_paint
+      },
+      {
+        id: 'trumpet',
+        nameEn: 'Trumpet',
+        nameZh: '喇叭',
+        adjEn: 'Too noisy!',
+        adjZh: '太吵了！',
+        svg: GIFT_SVGS.trumpet
+      }
+    ];
+
+    /* =========================================================================
+       2. PLAYER ARENA, 2P 30-SECOND TIMER & 1–25 NUMBER GENERATOR STATE
+       Zero negative marks, zero score penalties, zero audio/speech synthesis.
+       ========================================================================= */
+
+    function createArenaState(id, nameEn, nameZh, startRoundIndex) {
+      return {
+        id, // 'p1' | 'p2'
+        nameEn,
+        nameZh,
+        roundIndex: startRoundIndex % STORY_GIFTS.length,
+        matchesCount: 0,
+        slots: [], // 6 slots; 2, 3, or 4 pop up simultaneously
+        feedback: null, // null | { kind: 'tryagain' | 'matched', tappedGift }
+        isAdvancing: false,
+        rotateTimerId: null,
+        advanceTimerId: null
+      };
+    }
+
+    const READY_SET_GO_STEPS = [
+      {
+        en: 'Ready...',
+        zh: '預備...',
+        badge: '1',
+        badgeBg: 'bg-amber-500',
+        borderClass: 'border-amber-400',
+        textClass: 'text-amber-700'
+      },
+      {
+        en: 'Set...',
+        zh: '準備...',
+        badge: '2',
+        badgeBg: 'bg-[#C82829]',
+        borderClass: 'border-[#C82829]',
+        textClass: 'text-[#C82829]'
+      },
+      {
+        en: 'Go!',
+        zh: '開始！',
+        badge: '3',
+        badgeBg: 'bg-[#1E6B47]',
+        borderClass: 'border-[#1E6B47]',
+        textClass: 'text-[#144D32]'
+      }
+    ];
+
+    const TWO_PLAYER_DURATION_SECONDS = 30;
+
+    const appState = {
+      playerMode: '1p', // '1p' | '2p'
+      phase: 'ready', // 'ready' | 'countdown' | 'playing' | 'finished'
+      countdownStepIndex: 0,
+      timeLeft: TWO_PLAYER_DURATION_SECONDS,
+      countdownTimerId: null,
+      roundTimerId: null,
+      arenas: {
+        p1: createArenaState('p1', 'Player 1', '玩家 1', 0),
+        p2: createArenaState('p2', 'Player 2', '玩家 2', 3)
+      },
+      numberGenerator: {
+        isOpen: false,
+        isRolling: false,
+        currentNumber: 1,
+        finalNumber: null,
+        rollTimeoutId: null
+      }
+    };
+
+    /* =========================================================================
+       3. DRAMATIC 1–25 NUMBER GENERATOR (INDEPENDENT OF GAME ROUND & TIMERS)
+       ========================================================================= */
+
+    function clearNumberRollTimer() {
+      if (appState.numberGenerator.rollTimeoutId !== null) {
+        clearTimeout(appState.numberGenerator.rollTimeoutId);
+        appState.numberGenerator.rollTimeoutId = null;
+      }
+    }
+
+    function updateNumberModalVisuals() {
+      const ng = appState.numberGenerator;
+      const valueEl = document.getElementById('number-display-value');
+      const pillEl = document.getElementById('number-status-pill');
+      const bannerEl = document.getElementById('number-reveal-banner');
+      const boxEl = document.getElementById('number-display-box');
+      const drawBtn = document.getElementById('draw-again-btn');
+
+      if (!valueEl || !pillEl || !bannerEl || !boxEl || !drawBtn) return;
+
+      valueEl.textContent = String(ng.currentNumber);
+      valueEl.classList.remove('number-flash');
+      void valueEl.offsetWidth;
+      valueEl.classList.add('number-flash');
+
+      if (ng.isRolling) {
+        pillEl.textContent = 'Suspense Rolling... 緊張抽號中...';
+        pillEl.className = 'px-3 py-1 rounded-full bg-amber-400/25 text-amber-200 text-xs sm:text-sm font-bold animate-pulse';
+        boxEl.className = 'w-full py-5 sm:py-7 px-4 rounded-3xl bg-gradient-to-b from-amber-500/20 via-rose-500/10 to-white/5 border-2 border-amber-400 flex flex-col items-center justify-center relative overflow-hidden';
+        valueEl.className = 'text-7xl sm:text-9xl font-bold text-amber-300 leading-none tabular-nums drop-shadow-[0_6px_18px_rgba(251,191,36,0.45)] number-flash';
+        bannerEl.innerHTML = `
+          <span class="text-sm sm:text-lg text-amber-100 bilingual-zh font-bold">
+            ⚡ 號碼跳動中... 1 ～ 25 誰會中選？
+          </span>
+        `;
+        drawBtn.disabled = true;
+        drawBtn.classList.add('opacity-60');
+      } else {
+        const chosen = ng.finalNumber !== null ? ng.finalNumber : ng.currentNumber;
+        pillEl.textContent = '★ Locked In! 號碼揭曉！';
+        pillEl.className = 'px-3 py-1 rounded-full bg-emerald-400 text-slate-950 text-xs sm:text-sm font-bold animate-pop';
+        boxEl.className = 'w-full py-5 sm:py-7 px-4 rounded-3xl bg-gradient-to-b from-emerald-500/25 via-amber-400/20 to-white/10 border-4 border-emerald-400 flex flex-col items-center justify-center relative overflow-hidden celebrate-bounce';
+        valueEl.className = 'text-7xl sm:text-9xl font-bold text-white leading-none tabular-nums drop-shadow-[0_8px_24px_rgba(52,211,153,0.55)] number-flash';
+        bannerEl.innerHTML = `
+          <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-400 text-slate-950 text-base sm:text-xl font-bold animate-pop">
+            <span>🎉</span>
+            <span>Number ${chosen}!</span>
+            <span class="bilingual-zh">抽中 ${chosen} 號！</span>
+          </span>
+        `;
+        drawBtn.disabled = false;
+        drawBtn.classList.remove('opacity-60');
+      }
+    }
+
+    function startDramaticNumberRoll() {
+      clearNumberRollTimer();
+      const ng = appState.numberGenerator;
+      ng.isRolling = true;
+      ng.finalNumber = null;
+
+      // Pick a dramatic landing number from 1 to 25
+      const targetNumber = 1 + Math.floor(Math.random() * 25);
+      const totalTicks = 28;
+      let tick = 0;
+      let previewNumber = ng.currentNumber || 1;
+
+      updateNumberModalVisuals();
+
+      const stepRoll = () => {
+        if (!ng.isOpen) return;
+
+        tick += 1;
+        if (tick < totalTicks) {
+          // Cycle through 1..25 without repeating the immediately shown number
+          let nextNum = 1 + Math.floor(Math.random() * 25);
+          if (nextNum === previewNumber) {
+            nextNum = (nextNum % 25) + 1;
+          }
+          previewNumber = nextNum;
+          ng.currentNumber = previewNumber;
+          updateNumberModalVisuals();
+
+          // Dramatic pacing: fast shuffle early, suspenseful slowdown near the end
+          const progress = tick / totalTicks;
+          const delayMs = progress < 0.55
+            ? 48
+            : progress < 0.82
+              ? 95 + Math.round((progress - 0.55) * 260)
+              : 175 + Math.round((progress - 0.82) * 650);
+
+          ng.rollTimeoutId = setTimeout(stepRoll, delayMs);
+        } else {
+          ng.currentNumber = targetNumber;
+          ng.finalNumber = targetNumber;
+          ng.isRolling = false;
+          ng.rollTimeoutId = null;
+          updateNumberModalVisuals();
+        }
+      };
+
+      ng.rollTimeoutId = setTimeout(stepRoll, 55);
+    }
+
+    function openNumberGeneratorModal() {
+      const modal = document.getElementById('number-modal');
+      if (!modal) return;
+      appState.numberGenerator.isOpen = true;
+      modal.classList.remove('hidden');
+      startDramaticNumberRoll();
+    }
+
+    function closeNumberGeneratorModal() {
+      const modal = document.getElementById('number-modal');
+      clearNumberRollTimer();
+      appState.numberGenerator.isOpen = false;
+      appState.numberGenerator.isRolling = false;
+      if (modal) {
+        modal.classList.add('hidden');
+      }
+    }
+
+    /* =========================================================================
+       4. TIMERS, POP DEALING (2–4 CARDS) & ROUND LIFECYCLE
+       ========================================================================= */
+
+    function clearArenaTimers(arena) {
+      if (arena.rotateTimerId !== null) {
+        clearInterval(arena.rotateTimerId);
+        arena.rotateTimerId = null;
+      }
+      if (arena.advanceTimerId !== null) {
+        clearTimeout(arena.advanceTimerId);
+        arena.advanceTimerId = null;
+      }
+      arena.isAdvancing = false;
+    }
+
+    function clearGlobalTimers() {
+      if (appState.countdownTimerId !== null) {
+        clearTimeout(appState.countdownTimerId);
+        appState.countdownTimerId = null;
+      }
+      if (appState.roundTimerId !== null) {
+        clearInterval(appState.roundTimerId);
+        appState.roundTimerId = null;
+      }
+    }
+
+    function clearAllTimers() {
+      clearGlobalTimers();
+      clearArenaTimers(appState.arenas.p1);
+      clearArenaTimers(appState.arenas.p2);
+    }
+
+    function shuffleArray(items) {
+      const arr = [...items];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function dealSlotsForArena(arena, targetGift) {
+      // Pop 2, 3, or 4 gift picture cards simultaneously across the 6 slots
+      const popCount = 2 + Math.floor(Math.random() * 3); // 2, 3, or 4
+      const distractors = shuffleArray(STORY_GIFTS.filter(g => g.id !== targetGift.id));
+
+      // Always include at least one matching card for the target clue
+      const activeGifts = [targetGift];
+      for (let i = 0; i < popCount - 1 && i < distractors.length; i++) {
+        activeGifts.push(distractors[i]);
+      }
+
+      const shuffledActive = shuffleArray(activeGifts);
+      const chosenSlotIndices = shuffleArray([0, 1, 2, 3, 4, 5]).slice(0, shuffledActive.length);
+      const backgroundPool = shuffleArray(STORY_GIFTS);
+
+      arena.slots = Array.from({ length: 6 }, (_, slotIndex) => {
+        const activeIdx = chosenSlotIndices.indexOf(slotIndex);
+        if (activeIdx !== -1) {
+          return {
+            slotIndex,
+            gift: shuffledActive[activeIdx],
+            isVisible: true,
+            isMatched: false
+          };
+        }
+        return {
+          slotIndex,
+          gift: backgroundPool[slotIndex % backgroundPool.length],
+          isVisible: false,
+          isMatched: false
+        };
+      });
+    }
+
+    function prepareArenaRound(arena, nextRoundIdx) {
+      clearArenaTimers(arena);
+      arena.roundIndex = ((nextRoundIdx % STORY_GIFTS.length) + STORY_GIFTS.length) % STORY_GIFTS.length;
+      arena.feedback = null;
+      arena.isAdvancing = false;
+      dealSlotsForArena(arena, STORY_GIFTS[arena.roundIndex]);
+    }
+
+    function startArenaRotation(arena, intervalMs = 2600) {
+      clearInterval(arena.rotateTimerId);
+      arena.rotateTimerId = setInterval(() => {
+        if (appState.phase !== 'playing' || arena.isAdvancing) return;
+        const targetGift = STORY_GIFTS[arena.roundIndex] || STORY_GIFTS[0];
+        arena.feedback = null;
+        dealSlotsForArena(arena, targetGift);
+        renderStage();
+      }, intervalMs);
+    }
+
+    function startTwoPlayerCountdownTimer() {
+      clearInterval(appState.roundTimerId);
+      if (appState.playerMode !== '2p') return;
+
+      appState.timeLeft = TWO_PLAYER_DURATION_SECONDS;
+      appState.roundTimerId = setInterval(() => {
+        if (appState.playerMode !== '2p' || appState.phase !== 'playing') {
+          clearInterval(appState.roundTimerId);
+          appState.roundTimerId = null;
+          return;
+        }
+
+        appState.timeLeft = Math.max(0, appState.timeLeft - 1);
+        if (appState.timeLeft <= 0) {
+          finishTwoPlayerRound();
+          return;
+        }
+        renderStage();
+      }, 1000);
+    }
+
+    function finishTwoPlayerRound() {
+      clearAllTimers();
+      if (appState.playerMode !== '2p') {
+        appState.phase = 'playing';
+        renderStage();
+        return;
+      }
+      appState.timeLeft = 0;
+      appState.phase = 'finished';
+      renderStage();
+    }
+
+    function startActiveGameplay() {
+      clearGlobalTimers();
+      appState.phase = 'playing';
+
+      const p1 = appState.arenas.p1;
+      dealSlotsForArena(p1, STORY_GIFTS[p1.roundIndex]);
+      startArenaRotation(p1, 2600);
+
+      if (appState.playerMode === '2p') {
+        const p2 = appState.arenas.p2;
+        dealSlotsForArena(p2, STORY_GIFTS[p2.roundIndex]);
+        startArenaRotation(p2, 2850);
+        startTwoPlayerCountdownTimer();
+      } else {
+        appState.timeLeft = TWO_PLAYER_DURATION_SECONDS;
+      }
+
+      renderStage();
+    }
+
+    function runReadySetGoStep(index) {
+      clearGlobalTimers();
+
+      if (index >= READY_SET_GO_STEPS.length) {
+        startActiveGameplay();
+        return;
+      }
+
+      appState.phase = 'countdown';
+      appState.countdownStepIndex = index;
+      renderStage();
+
+      appState.countdownTimerId = setTimeout(() => {
+        if (appState.phase !== 'countdown') return;
+        runReadySetGoStep(index + 1);
+      }, 650);
+    }
+
+    function triggerPlayOrPlayAgain() {
+      clearAllTimers();
+
+      // Reset timers and scores cleanly for a fresh round
+      appState.arenas.p1 = createArenaState('p1', 'Player 1', '玩家 1', 0);
+      appState.arenas.p2 = createArenaState('p2', 'Player 2', '玩家 2', 3);
+      prepareArenaRound(appState.arenas.p1, 0);
+      prepareArenaRound(appState.arenas.p2, 3);
+      appState.timeLeft = TWO_PLAYER_DURATION_SECONDS;
+
+      runReadySetGoStep(0);
+    }
+
+    function enterReadyLobbyForCurrentMode() {
+      clearAllTimers();
+      appState.phase = 'ready';
+      appState.countdownStepIndex = 0;
+      appState.timeLeft = TWO_PLAYER_DURATION_SECONDS;
+      prepareArenaRound(appState.arenas.p1, appState.arenas.p1.roundIndex);
+      prepareArenaRound(appState.arenas.p2, appState.arenas.p2.roundIndex);
+    }
+
+    /* =========================================================================
+       5. MODE SWITCHING & TAP INTERACTIONS
+       ========================================================================= */
+
+    function selectPlayerMode(mode) {
+      appState.playerMode = mode;
+
+      const btn1p = document.getElementById('mode-1p-btn');
+      const btn2p = document.getElementById('mode-2p-btn');
+
+      if (mode === '1p') {
+        btn1p.setAttribute('aria-selected', 'true');
+        btn1p.className = 'btn-tactile px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-xl text-sm sm:text-lg font-bold flex items-center gap-1.5 bg-[#C82829] text-white shadow';
+        btn2p.setAttribute('aria-selected', 'false');
+        btn2p.className = 'btn-tactile px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-xl text-sm sm:text-lg font-bold flex items-center gap-1.5 text-slate-800 hover:bg-white/70';
+      } else {
+        btn2p.setAttribute('aria-selected', 'true');
+        btn2p.className = 'btn-tactile px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-xl text-sm sm:text-lg font-bold flex items-center gap-1.5 bg-[#C82829] text-white shadow';
+        btn1p.setAttribute('aria-selected', 'false');
+        btn1p.className = 'btn-tactile px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-xl text-sm sm:text-lg font-bold flex items-center gap-1.5 text-slate-800 hover:bg-white/70';
+      }
+
+      enterReadyLobbyForCurrentMode();
+      renderStage();
+    }
+
+    function handleArenaSlotTap(arenaId, slotIndex) {
+      if (appState.phase !== 'playing') return;
+      if (appState.playerMode === '2p' && appState.timeLeft <= 0) return;
+
+      const arena = appState.arenas[arenaId];
+      if (!arena || arena.isAdvancing) return;
+
+      const slot = arena.slots.find(s => s.slotIndex === slotIndex);
+      if (!slot || !slot.isVisible) return;
+
+      const targetGift = STORY_GIFTS[arena.roundIndex] || STORY_GIFTS[0];
+
+      if (slot.gift.id === targetGift.id) {
+        slot.isMatched = true;
+        arena.isAdvancing = true;
+        arena.matchesCount += 1;
+        arena.feedback = {
+          kind: 'matched',
+          tappedGift: slot.gift
+        };
+        renderStage();
+
+        clearTimeout(arena.advanceTimerId);
+        arena.advanceTimerId = setTimeout(() => {
+          if (appState.phase !== 'playing') return;
+          if (appState.playerMode === '2p' && appState.timeLeft <= 0) return;
+          prepareArenaRound(arena, arena.roundIndex + 1);
+          startArenaRotation(arena, arena.id === 'p1' ? 2600 : 2850);
+          renderStage();
+        }, 900);
+      } else {
+        // Gentle non-penalty encouragement
+        arena.feedback = {
+          kind: 'tryagain',
+          tappedGift: slot.gift
+        };
+        renderStage();
+      }
+    }
+
+    /* =========================================================================
+       6. STAGE RENDERERS (1P NO TIMER, 2P 30s TIMER & SCOREBOARD)
+       ========================================================================= */
+
+    function renderReadyOverlayCard() {
+      const isTwoPlayer = appState.playerMode === '2p';
+      const modeTitleEn = isTwoPlayer ? '2 Players Challenge' : '1 Player Practice';
+      const modeTitleZh = isTwoPlayer ? '雙人對戰 · 30 秒倒數計時' : '單人模式 · 無計時自由挑戰';
+      const detailEn = isTwoPlayer
+        ? '30-second timer · Tap matching gifts to score!'
+        : 'No timer · Tap matching gifts at your own pace!';
+      const detailZh = isTwoPlayer
+        ? '30 秒倒數計時 · 點選符合形容詞的禮物得分！'
+        : '無計時限制 · 輕鬆點選符合形容詞的禮物！';
+
+      return `
+        <div class="h-full bg-[#FFFDF8] border-4 border-[#C82829] rounded-3xl p-5 sm:p-8 flex flex-col items-center justify-center text-center gap-4 sm:gap-6 shadow-md animate-pop min-h-0">
+          <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-100 border-2 border-amber-400 text-amber-950 text-sm sm:text-lg font-bold">
+            <span>🎁</span>
+            <span>${modeTitleEn}</span>
+            <span class="bilingual-zh">${modeTitleZh}</span>
+          </div>
+
+          <div class="text-6xl sm:text-8xl leading-none animate-float select-none">🎅🎄🎁</div>
+
+          <div class="max-w-3xl">
+            <h2 class="text-3xl sm:text-5xl lg:text-6xl font-bold text-[#C82829] leading-tight">
+              Picture Pop!
+              <span class="bilingual-zh text-[#1E6B47] block sm:inline sm:ml-2">圖片跳跳樂！</span>
+            </h2>
+            <p class="text-lg sm:text-2xl font-bold text-slate-800 mt-2">
+              ${detailEn}
+            </p>
+            <p class="bilingual-zh text-base sm:text-xl text-slate-600 mt-1">
+              ${detailZh}
+            </p>
+          </div>
+
+          <button
+            id="play-start-btn"
+            onclick="triggerPlayOrPlayAgain()"
+            class="btn-tactile px-8 py-4 sm:px-10 sm:py-4 rounded-2xl bg-[#1E6B47] hover:bg-[#144D32] text-white text-2xl sm:text-3xl font-bold shadow-md flex items-center gap-3"
+          >
+            <span>▶</span>
+            <span>Play</span>
+            <span class="bilingual-zh">開始</span>
+          </button>
+        </div>
+      `;
+    }
+
+    function renderCountdownOverlayCard() {
+      const step = READY_SET_GO_STEPS[appState.countdownStepIndex] || READY_SET_GO_STEPS[0];
+      const isGo = step.badge === '3';
+      const bannerBg = isGo
+        ? 'from-emerald-100 via-amber-50 to-emerald-100 border-[#1E6B47]'
+        : 'from-amber-50 via-[#FFFDF8] to-rose-50 border-[#C82829]';
+      const titleColor = isGo ? 'text-[#144D32]' : 'text-[#C82829]';
+
+      return `
+        <div class="h-full bg-gradient-to-br ${bannerBg} border-4 rounded-3xl p-5 sm:p-8 flex flex-col items-center justify-center text-center gap-4 sm:gap-6 shadow-md animate-pop min-h-0">
+          <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white border-2 border-slate-900/15 text-slate-800 text-sm sm:text-lg font-bold shadow-sm">
+            <span>${appState.playerMode === '2p' ? '👥 2 Players · 雙人對戰' : '👤 1 Player · 單人模式'}</span>
+          </div>
+
+          <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-full ${step.badgeBg} text-white text-4xl sm:text-5xl font-bold flex items-center justify-center shadow countdown-step-pop">
+            ${step.badge}
+          </div>
+
+          <div>
+            <div class="text-5xl sm:text-7xl lg:text-8xl font-bold ${titleColor} leading-tight countdown-step-pop">
+              ${step.en}
+            </div>
+            <div class="bilingual-zh text-3xl sm:text-5xl lg:text-6xl text-slate-900 mt-2 countdown-step-pop">
+              ${step.zh}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderTwoPlayerScoreboardCard() {
+      const p1Score = appState.arenas.p1.matchesCount;
+      const p2Score = appState.arenas.p2.matchesCount;
+
+      let resultEn = "It's a Tie!";
+      let resultZh = '平手！兩人都超棒！';
+      let resultEmoji = '🤝🎄';
+
+      if (p1Score > p2Score) {
+        resultEn = 'Player 1 Wins!';
+        resultZh = '玩家 1 獲勝！';
+        resultEmoji = '🏆🎅';
+      } else if (p2Score > p1Score) {
+        resultEn = 'Player 2 Wins!';
+        resultZh = '玩家 2 獲勝！';
+        resultEmoji = '🏆🎄';
+      }
+
+      return `
+        <div class="h-full bg-gradient-to-br from-amber-50 via-[#FFFDF8] to-emerald-50 border-4 border-[#1E6B47] rounded-3xl p-4 sm:p-7 flex flex-col items-center justify-center text-center gap-4 sm:gap-6 shadow-md animate-pop min-h-0">
+          <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#C82829] text-white text-sm sm:text-lg font-bold">
+            <span>⏱️ Time's Up! 30s Complete · 30 秒時間到！</span>
+          </div>
+
+          <div class="text-6xl sm:text-7xl leading-none select-none animate-float">${resultEmoji}</div>
+
+          <div>
+            <h2 class="text-3xl sm:text-5xl lg:text-6xl font-bold text-[#144D32] leading-tight">
+              ${resultEn}
+            </h2>
+            <p class="bilingual-zh text-2xl sm:text-4xl text-[#C82829] mt-1">
+              ${resultZh}
+            </p>
+          </div>
+
+          <div class="w-full max-w-2xl grid grid-cols-2 gap-3 sm:gap-5">
+            <div class="bg-white border-4 border-[#C82829] rounded-2xl sm:rounded-3xl p-3 sm:p-5 shadow-sm">
+              <div class="text-base sm:text-xl font-bold text-[#C82829]">Player 1</div>
+              <div class="bilingual-zh text-sm sm:text-base text-slate-600">玩家 1</div>
+              <div class="text-4xl sm:text-6xl font-bold text-slate-900 mt-1">${p1Score}</div>
+              <div class="bilingual-zh text-xs sm:text-sm text-slate-500">⭐ Matches 配對成功</div>
+            </div>
+
+            <div class="bg-white border-4 border-[#1E6B47] rounded-2xl sm:rounded-3xl p-3 sm:p-5 shadow-sm">
+              <div class="text-base sm:text-xl font-bold text-[#1E6B47]">Player 2</div>
+              <div class="bilingual-zh text-sm sm:text-base text-slate-600">玩家 2</div>
+              <div class="text-4xl sm:text-6xl font-bold text-slate-900 mt-1">${p2Score}</div>
+              <div class="bilingual-zh text-xs sm:text-sm text-slate-500">⭐ Matches 配對成功</div>
+            </div>
+          </div>
+
+          <button
+            id="play-again-btn"
+            onclick="triggerPlayOrPlayAgain()"
+            class="btn-tactile px-7 py-3.5 sm:px-9 sm:py-4 rounded-2xl bg-[#1E6B47] hover:bg-[#144D32] text-white text-xl sm:text-2xl font-bold shadow-md flex items-center gap-2.5"
+          >
+            <span>🔄</span>
+            <span>Play Again</span>
+            <span class="bilingual-zh">再玩一次</span>
+          </button>
+        </div>
+      `;
+    }
+
+    function renderTwoPlayerTimerBar() {
+      const urgentClass =
+        appState.timeLeft <= 5
+          ? 'bg-red-100 border-red-500 text-red-700'
+          : 'bg-[#FFFDF8] border-[#1E6B47] text-[#144D32]';
+
+      return `
+        <div class="shrink-0 flex items-center justify-between gap-3 px-4 py-2 rounded-2xl border-4 ${urgentClass} shadow-sm">
+          <div class="flex items-center gap-2">
+            <span class="text-2xl sm:text-3xl leading-none">⏱️</span>
+            <div>
+              <span class="text-base sm:text-xl font-bold">30s Timer</span>
+              <span class="bilingual-zh text-sm sm:text-lg ml-1">雙人對戰倒數 30 秒</span>
+            </div>
+          </div>
+          <div class="text-2xl sm:text-4xl font-bold tabular-nums">
+            ${appState.timeLeft}s
+          </div>
+        </div>
+      `;
+    }
+
+    function renderArenaCard(arena, compact) {
+      const targetGift = STORY_GIFTS[arena.roundIndex] || STORY_GIFTS[0];
+      const isMatched = arena.feedback && arena.feedback.kind === 'matched';
+
+      const slotsHtml = arena.slots.map(slot => {
+        if (!slot.isVisible) {
+          return `
+            <div
+              aria-hidden="true"
+              class="rounded-2xl sm:rounded-3xl border-2 border-dashed border-slate-300/80 bg-white/45 flex items-center justify-center min-h-0 select-none"
+            >
+              <span class="${compact ? 'text-xl sm:text-2xl' : 'text-3xl sm:text-4xl'} opacity-30">🎁</span>
+            </div>
+          `;
+        }
+
+        const isThisMatched = isMatched && slot.gift.id === targetGift.id;
+        const isGentleTry =
+          !isMatched &&
+          arena.feedback &&
+          arena.feedback.kind === 'tryagain' &&
+          arena.feedback.tappedGift.id === slot.gift.id;
+
+        const borderStyle = isThisMatched
+          ? 'border-[#1E6B47] bg-emerald-50 ring-4 ring-emerald-300 celebrate-bounce'
+          : isGentleTry
+            ? 'border-amber-400 bg-amber-50'
+            : 'border-slate-900/20 bg-[#FFFDF8] hover:border-[#1E6B47]';
+
+        return `
+          <button
+            onclick="handleArenaSlotTap('${arena.id}', ${slot.slotIndex})"
+            class="btn-tactile gift-card-pop rounded-2xl sm:rounded-3xl border-4 ${borderStyle} ${compact ? 'p-1.5 sm:p-2.5' : 'p-2.5 sm:p-3.5'} flex flex-col items-center justify-between text-center min-h-0 overflow-hidden shadow-sm"
+          >
+            <div class="w-full flex-1 min-h-0 flex items-center justify-center">
+              ${slot.gift.svg}
+            </div>
+            <div class="w-full shrink-0 mt-1">
+              <div class="${compact ? 'text-base sm:text-xl' : 'text-xl sm:text-2xl lg:text-3xl'} font-bold text-slate-900 leading-tight truncate">
+                ${slot.gift.nameEn}
+              </div>
+              <div class="bilingual-zh ${compact ? 'text-xs sm:text-base' : 'text-base sm:text-xl'} text-[#1E6B47] leading-tight truncate">
+                ${slot.gift.nameZh}
+              </div>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      let statusStripHtml = '';
+      if (isMatched) {
+        statusStripHtml = `
+          <div class="bg-emerald-100 border-2 border-[#1E6B47] rounded-2xl px-3 py-1.5 flex items-center gap-2 text-[#144D32] animate-pop">
+            <span class="${compact ? 'text-lg sm:text-xl' : 'text-2xl sm:text-3xl'}">🎉</span>
+            <span class="${compact ? 'text-xs sm:text-base' : 'text-base sm:text-xl'} font-bold truncate">
+              Great job! 太棒了！
+              <span class="text-slate-800 ml-1">${targetGift.nameEn} (${targetGift.nameZh}) — ${targetGift.adjEn} ${targetGift.adjZh}</span>
+            </span>
+          </div>
+        `;
+      } else if (arena.feedback && arena.feedback.kind === 'tryagain') {
+        statusStripHtml = `
+          <div class="bg-amber-100 border-2 border-amber-400 rounded-2xl px-3 py-1.5 flex items-center gap-2 text-amber-950 animate-pop">
+            <span class="${compact ? 'text-lg sm:text-xl' : 'text-2xl'}">💛</span>
+            <span class="${compact ? 'text-xs sm:text-base' : 'text-base sm:text-xl'} font-bold truncate">
+              Try another gift! 再試試看其他禮物！
+            </span>
+          </div>
+        `;
+      } else {
+        statusStripHtml = `
+          <div class="bg-sky-50 border-2 border-sky-300 rounded-2xl px-3 py-1.5 flex items-center gap-2 text-slate-800">
+            <span class="${compact ? 'text-lg sm:text-xl' : 'text-2xl'}">🎁</span>
+            <span class="${compact ? 'text-xs sm:text-base' : 'text-base sm:text-xl'} font-bold truncate">
+              Tap <span class="text-[#C82829]">"${targetGift.adjEn}"</span>
+              <span class="bilingual-zh text-slate-700 ml-1">點選符合「${targetGift.adjZh}」的禮物</span>
+            </span>
+          </div>
+        `;
+      }
+
+      const arenaAccent = arena.id === 'p1' ? 'border-[#C82829]' : 'border-[#1E6B47]';
+      const badgeBg = arena.id === 'p1' ? 'bg-[#C82829]' : 'bg-[#1E6B47]';
+      const sideLabel = arena.id === 'p1' ? 'LEFT · 左側' : 'RIGHT · 右側';
+
+      return `
+        <section aria-label="${arena.nameEn} ${arena.nameZh}" class="h-full flex flex-col justify-between gap-2 min-h-0">
+          <!-- Centered, Extra-Large Target "Too [adjective]!" Clue Banner -->
+          <div class="bg-[#FFFDF8] border-4 ${arenaAccent} rounded-2xl sm:rounded-3xl ${compact ? 'px-3 py-2 sm:px-4 sm:py-2.5' : 'px-4 py-3 sm:px-6 sm:py-4'} flex flex-col items-center justify-center text-center gap-1 shadow-sm shrink-0">
+            <div class="w-full flex items-center justify-center gap-2 flex-wrap">
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full ${badgeBg} text-white text-xs sm:text-sm font-bold">
+                ${arena.nameEn} · ${arena.nameZh}
+              </span>
+              ${
+                compact
+                  ? `<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-slate-200 text-slate-800 text-[11px] sm:text-xs font-bold">${sideLabel}</span>`
+                  : ''
+              }
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-emerald-100 border border-[#1E6B47]/30 text-xs sm:text-sm font-bold text-[#144D32]">
+                Clue ${arena.roundIndex + 1}/${STORY_GIFTS.length}
+              </span>
+              <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-100 border border-amber-400 text-xs sm:text-sm font-bold text-amber-950">
+                <span>⭐ Score 得分:</span>
+                <span class="text-[#144D32] font-black">${arena.matchesCount}</span>
+              </span>
+            </div>
+
+            <div class="w-full flex flex-col items-center justify-center text-center">
+              <h2 class="${compact ? 'text-3xl sm:text-4xl lg:text-5xl' : 'text-4xl sm:text-6xl lg:text-7xl'} font-bold text-[#C82829] tracking-tight leading-none">
+                "${targetGift.adjEn}"
+              </h2>
+              <div class="bilingual-zh ${compact ? 'text-lg sm:text-2xl lg:text-3xl mt-1' : 'text-2xl sm:text-3xl lg:text-4xl mt-1.5'} text-slate-800 leading-tight">
+                「${targetGift.adjZh}」
+              </div>
+            </div>
+          </div>
+
+          <!-- 6-Slot Popping Picture Grid (No extra control bar below slots) -->
+          <div class="flex-1 min-h-0 grid grid-cols-3 gap-1.5 sm:gap-2.5">
+            ${slotsHtml}
+          </div>
+
+          <!-- Gentle Encouragement Strip -->
+          <div class="shrink-0">
+            ${statusStripHtml}
+          </div>
+        </section>
+      `;
+    }
+
+    function renderStage() {
+      const stage = document.getElementById('stage');
+      if (!stage) return;
+
+      if (appState.phase === 'ready') {
+        stage.innerHTML = renderReadyOverlayCard();
+        return;
+      }
+
+      if (appState.phase === 'countdown') {
+        stage.innerHTML = renderCountdownOverlayCard();
+        return;
+      }
+
+      // 2-Player end-of-round scoreboard appears ONLY in 2 Players mode
+      if (appState.playerMode === '2p' && appState.phase === 'finished') {
+        stage.innerHTML = renderTwoPlayerScoreboardCard();
+        return;
+      }
+
+      if (appState.playerMode === '1p') {
+        // 1 Player mode has NO timer and NO timeout end screen
+        stage.innerHTML = renderArenaCard(appState.arenas.p1, false);
+      } else {
+        // 2 Players mode keeps Player 1 on the left and Player 2 on the right
+        stage.innerHTML = `
+          <div class="h-full flex flex-col gap-2 min-h-0">
+            ${renderTwoPlayerTimerBar()}
+            <div class="flex-1 min-h-0 grid grid-cols-2 gap-2.5 sm:gap-4">
+              ${renderArenaCard(appState.arenas.p1, true)}
+              ${renderArenaCard(appState.arenas.p2, true)}
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    /* =========================================================================
+       7. INITIALIZATION
+       ========================================================================= */
+
+    window.addEventListener('DOMContentLoaded', () => {
+      enterReadyLobbyForCurrentMode();
+      renderStage();
+    });
+  </script>
+</body>
+</html>
